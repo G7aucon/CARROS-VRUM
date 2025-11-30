@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${marcaDTO.id == null ? 'Nova Marca' : 'Editar Marca'}"></title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/static/css/styles.css}">
+    <style>
+        body { display: flex; flex-direction: column; min-height: 100vh; }
+        main { flex: 1; }
+
+        .form-container {
+            max-width: 600px;
+            margin: 3rem auto;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 3rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .form-title i {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #ff6b35, #1fa7af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .form-floating > label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .form-control {
+            padding: 0.85rem 1rem;
+            font-size: 1rem;
+            height: auto;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 0.75rem 1.5rem;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-cancel:hover {
+            background: var(--border-color);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-save {
+            flex: 1;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #ff6b35, #ff8c42);
+            border: none;
+            color: white;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(255, 107, 53, 0.4);
+            color: white;
+        }
+
+        .form-help-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top" style="background: linear-gradient(90deg, #004e89, #1fa7af) !important;">
+    <div class="container-fluid">
+        <a class="navbar-brand" th:href="@{/home}">
+            <i class="fas fa-car me-2"></i>CARROS VRUM
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/carros}"><i class="fas fa-car me-1"></i>Carros</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" th:href="@{/marcas}"><i class="fas fa-copyright me-1"></i>Marcas</a>
+                </li>
+                <li class="nav-item">
+                    <form th:action="@{/logout}" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fas fa-sign-out-alt me-1"></i>Sair</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container">
+    <div class="form-container">
+        <!-- Form Title -->
+        <div class="form-title" th:text="${marcaDTO.id == null ? 'Adicionar Nova Marca' : 'Editar Marca'}">
+            <i class="fas fa-plus-circle"></i>
+        </div>
+
+        <!-- Form -->
+        <form th:action="@{/marcas/salvar}" th:object="${marcaDTO}" method="post" novalidate>
+            <!-- Hidden ID Field -->
+            <input type="hidden" th:field="*{id}">
+
+            <!-- Name Field -->
+            <div class="form-floating mb-4">
+                <input type="text" id="nome" class="form-control" 
+                       th:field="*{nome}"
+                       th:classappend="${#fields.hasErrors('nome')} ? 'is-invalid' : ''"
+                       placeholder="Nome da Marca" required>
+                <label for="nome">
+                    <i class="fas fa-copyright me-2"></i>Nome da Marca
+                </label>
+                <div class="form-help-text">
+                    Insira o nome da marca de forma clara e legível.
+                </div>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></div>
+            </div>
+
+            <!-- Actions -->
+            <div class="form-actions">
+                <a th:href="@{/marcas}" class="btn-cancel">
+                    <i class="fas fa-times me-1"></i>Cancelar
+                </a>
+                <button type="submit" class="btn-save">
+                    <i class="fas fa-save me-1"></i>Salvar Marca
+                </button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<!-- Footer -->
+<footer style="background: linear-gradient(180deg, var(--card-bg), var(--darker-bg)); border-top: 1px solid var(--border-color); margin-top: auto; padding: 2rem 0;">
+    <div class="container">
+        <div class="text-center small" style="color: var(--text-secondary);">
+            &copy; [[${#dates.year(#dates.createNow())}]] - Carros Vrum. Todos os direitos reservados.
+        </div>
+    </div>
+</footer>
+
+<script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}"></script>
+
+</body>
+</html>

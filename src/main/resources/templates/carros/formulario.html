@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${carroDTO.id != null ? 'Editar Carro' : 'Adicionar Carro'} + ' - Carros Vrum'"></title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/static/css/styles.css}">
+    <style>
+        body { display: flex; flex-direction: column; min-height: 100vh; }
+        main { flex: 1; }
+
+        .form-container {
+            max-width: 700px;
+            margin: 3rem auto;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .form-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2.5rem;
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .form-title i {
+            background: linear-gradient(135deg, #ff6b35, #1fa7af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+        .form-section:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .form-section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--border-color);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-section-title i {
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .form-floating {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-floating > .form-control,
+        .form-floating > .form-select {
+            height: calc(3.5rem + 2px);
+            line-height: 1.25;
+            padding-top: 1.625rem;
+            padding-bottom: 0.625rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .form-floating > .form-control:focus,
+        .form-floating > .form-select:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+            color: var(--text-primary);
+        }
+
+        .form-floating > label {
+            color: var(--text-secondary);
+            padding: 1rem 0.75rem;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .form-floating > .form-control:focus ~ label,
+        .form-floating > .form-control:not(:placeholder-shown) ~ label,
+        .form-floating > .form-select:focus ~ label,
+        .form-floating > .form-select:not(:placeholder-shown) ~ label {
+            opacity: 0.65;
+            transform: scale(0.85) translateY(-1.5rem) translateX(0.15rem);
+            color: var(--primary-color);
+        }
+
+        .help-text {
+            display: block;
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .price-display {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(255, 165, 0, 0.1));
+            padding: 1rem;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-color);
+            margin-top: 1rem;
+            font-weight: 600;
+            color: #ff8c42;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2.5rem;
+            justify-content: center;
+        }
+
+        .btn-cancel {
+            background: transparent;
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.75rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--text-secondary);
+            transform: translateY(-2px);
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #ff6b35, #ff8c42);
+            border: none;
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 36px rgba(255, 107, 53, 0.4);
+            color: white;
+        }
+
+        .invalid-feedback {
+            display: block;
+            color: #ff6b6b;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top" style="background: linear-gradient(90deg, #004e89, #1fa7af) !important;">
+    <div class="container-fluid">
+        <a class="navbar-brand" th:href="@{/home}">
+            <i class="fas fa-car me-2"></i>CARROS VRUM
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" th:href="@{/carros}"><i class="fas fa-car me-1"></i>Carros</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/marcas}"><i class="fas fa-copyright me-1"></i>Marcas</a>
+                </li>
+                <li class="nav-item">
+                    <form th:action="@{/logout}" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fas fa-sign-out-alt me-1"></i>Sair</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container">
+    <div class="form-container">
+        <div class="form-card">
+            <div class="form-title">
+                <i class="fas fa-car"></i>
+                <span th:text="${carroDTO.id != null ? 'Editar Carro' : 'Adicionar Novo Carro'}"></span>
+            </div>
+
+            <form th:action="@{/carros/salvar}" method="post" th:object="${carroDTO}" novalidate>
+                <!-- Hidden ID para edição -->
+                <input type="hidden" th:field="*{id}">
+
+                <!-- Seção: Informações do Veículo -->
+                <div class="form-section">
+                    <div class="form-section-title">
+                        <i class="fas fa-info-circle"></i>Informações do Veículo
+                    </div>
+
+                    <!-- Campo: Modelo -->
+                    <div class="form-floating">
+                        <input type="text" class="form-control" id="modelo" th:field="*{modelo}" 
+                               placeholder="Ex: Civic, Corolla, Gol..." required
+                               th:classappend="${#fields.hasErrors('modelo')} ? 'is-invalid'">
+                        <label for="modelo">Modelo</label>
+                        <small class="help-text">
+                            <i class="fas fa-info-circle me-1"></i>Nome ou modelo do carro
+                        </small>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('modelo')}">
+                            <span th:errors="*{modelo}"></span>
+                        </div>
+                    </div>
+
+                    <!-- Campo: Descrição -->
+                    <div class="form-floating">
+                        <textarea class="form-control" id="descricao" th:field="*{descricao}" 
+                                  placeholder="Descrição opcional do carro..." style="height: 120px;"
+                                  th:classappend="${#fields.hasErrors('descricao')} ? 'is-invalid'"></textarea>
+                        <label for="descricao">Descrição</label>
+                        <small class="help-text">
+                            <i class="fas fa-info-circle me-1"></i>Opcional - Adicionar detalhes do veículo
+                        </small>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('descricao')}">
+                            <span th:errors="*{descricao}"></span>
+                        </div>
+                    </div>
+
+                    <!-- Campo: Marca -->
+                    <div class="form-floating">
+                        <select class="form-select" id="marcaId" th:field="*{marcaId}" required
+                                th:classappend="${#fields.hasErrors('marcaId')} ? 'is-invalid'">
+                            <option value="">-- Selecione uma marca --</option>
+                            <option th:each="marca : ${marcas}" 
+                                    th:value="${marca.id}"
+                                    th:text="${marca.nome}"></option>
+                        </select>
+                        <label for="marcaId">Marca</label>
+                        <small class="help-text">
+                            <i class="fas fa-info-circle me-1"></i>Selecione a marca do carro
+                        </small>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('marcaId')}">
+                            <span th:errors="*{marcaId}"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção: Preço -->
+                <div class="form-section">
+                    <div class="form-section-title">
+                        <i class="fas fa-dollar-sign"></i>Preço
+                    </div>
+
+                    <!-- Campo: Preço (Mascarado) -->
+                    <div class="form-floating">
+                        <input type="text" class="form-control" id="precoMasked" 
+                               placeholder="R$ 0,00" required
+                               th:classappend="${#fields.hasErrors('preco')} ? 'is-invalid'">
+                        <input type="hidden" id="preco" th:field="*{preco}">
+                        <label for="precoMasked">Preço (R$)</label>
+                        <small class="help-text">
+                            <i class="fas fa-info-circle me-1"></i>Digite o preço em reais
+                        </small>
+                        <div id="precoDisplay" class="price-display">
+                            <i class="fas fa-tag me-2"></i>
+                            <span id="precoFormatado">R$ 0,00</span>
+                        </div>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('preco')}">
+                            <span th:errors="*{preco}"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ações do Formulário -->
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="window.history.back()">
+                        <i class="fas fa-times me-2"></i>Cancelar
+                    </button>
+                    <button type="submit" class="btn-save">
+                        <i class="fas fa-check me-2"></i>Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<!-- Footer -->
+<footer style="background: linear-gradient(180deg, var(--card-bg), var(--darker-bg)); border-top: 1px solid var(--border-color); margin-top: auto; padding: 2rem 0;">
+    <div class="container">
+        <div class="text-center small" style="color: var(--text-secondary);">
+            &copy; [[${#dates.year(#dates.createNow())}]] - Carros Vrum. Todos os direitos reservados.
+        </div>
+    </div>
+</footer>
+
+<script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}"></script>
+<script src="https://cdn.jsdelivr.net/npm/imask@7"></script>
+
+<script>
+    // IMask para formatação de preço
+    const precoInput = document.getElementById('precoMasked');
+    const precoHidden = document.getElementById('preco');
+    const precoDisplay = document.getElementById('precoFormatado');
+
+    // Inicializa a máscara
+    const maskOptions = {
+        mask: 'num',
+        blocks: {
+            num: {
+                mask: Number,
+                thousandsSeparator: '.',
+                padFractionalZeros: true,
+                fractionalDigits: 2
+            }
+        }
+    };
+
+    const mask = IMask(precoInput, maskOptions);
+
+    // Atualiza o campo hidden e o display
+    precoInput.addEventListener('accept', function() {
+        const value = mask.unmaskedValue;
+        precoHidden.value = value.replace('.', '.').replace(',', '.');
+        
+        // Formata para exibição
+        const formatted = new Intl.NumberFormat('pt-BR', {
+            style: 'currency',
+            currency: 'BRL'
+        }).format(value / 100 || 0);
+        
+        precoDisplay.textContent = formatted;
+    });
+
+    // Se houver preço já definido (edição), carrega o valor
+    const precoValue = document.querySelector('input[th\\:field="*{preco}"]');
+    if (precoValue && precoValue.value) {
+        const unmasked = (precoValue.value * 100).toString();
+        mask.value = unmasked;
+    }
+</script>
+
+</body>
+</html>

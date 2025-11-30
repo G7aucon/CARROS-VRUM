@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Erro Inesperado</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f8f9fa;
+        }
+        .error-container {
+            text-align: center;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            background-color: #ffffff;
+        }
+        .error-code {
+            font-size: 8rem;
+            font-weight: bold;
+            color: #dc3545;
+            margin-bottom: 20px;
+        }
+        .error-message {
+            font-size: 1.5rem;
+            color: #343a40;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-code" th:text="${status}">404</div>
+        <h1 class="display-4">Ocorreu um erro inesperado!</h1>
+        <p class="error-message" th:text="${error}">Parece que algo deu errado.</p>
+        <p class="lead" th:if="${message != null and message != ''}" th:text="${message}">Detalhes do erro.</p>
+        <hr class="my-4">
+        <p>Por favor, tente novamente mais tarde ou volte para a página inicial.</p>
+        <a th:href="@{/}" class="btn btn-primary btn-lg mt-3">Voltar para a Página Inicial</a>
+
+        <!-- Detalhes do erro para depuração (pode ser removido em produção) -->
+        <div th:if="${trace}" class="mt-5 text-start">
+            <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#errorDetails" aria-expanded="false" aria-controls="errorDetails">
+                Mostrar Detalhes do Erro
+            </button>
+            <div class="collapse mt-3" id="errorDetails">
+                <div class="card card-body bg-light">
+                    <h5 class="card-title">Detalhes Técnicos:</h5>
+                    <p><strong>Timestamp:</strong> <span th:text="${timestamp}"></span></p>
+                    <p><strong>Path:</strong> <span th:text="${path}"></span></p>
+                    <p><strong>Status:</strong> <span th:text="${status}"></span></p>
+                    <p><strong>Error:</strong> <span th:text="${error}"></span></p>
+                    <p><strong>Message:</strong> <span th:text="${message}"></span></p>
+                    <pre class="bg-dark text-white p-3 rounded" th:text="${trace}"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

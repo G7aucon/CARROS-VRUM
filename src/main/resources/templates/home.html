@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Home - Carros Vrum</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/static/css/styles.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        main { flex: 1; }
+        .hero-section {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(31, 167, 175, 0.1));
+            padding: 4rem 2rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 3rem;
+        }
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff6b35, #1fa7af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary-color);
+            box-shadow: 0 12px 32px rgba(255, 107, 53, 0.2);
+        }
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ff6b35, #ffa500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+        .action-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .action-card:hover {
+            transform: translateY(-12px);
+            border-color: var(--primary-color);
+            box-shadow: 0 16px 48px rgba(255, 107, 53, 0.3);
+        }
+        .action-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+        .action-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        .action-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+        .welcome-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            color: white;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" th:href="@{/home}">
+            <i class="fas fa-car me-2"></i>CARROS VRUM
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/carros}">
+                        <i class="fas fa-car me-1"></i>Carros
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/marcas}">
+                        <i class="fas fa-copyright me-1"></i>Marcas
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <form th:action="@{/logout}" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="fas fa-sign-out-alt me-1"></i>Sair
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container">
+    <!-- Welcome Section -->
+    <div class="hero-section slide-up">
+        <div class="welcome-badge">
+            <i class="fas fa-star me-2"></i>Bem-vindo ao Gerenciador de Carros
+        </div>
+        <h1 class="hero-title">
+            <i class="fas fa-crown me-3"></i>Olá, <span sec:authentication="principal.nome">Usuário</span>!
+        </h1>
+        <p class="lead" style="color: var(--text-secondary);">
+            Você está logado no sistema de gerenciamento de carros Carros Vrum.
+            Explore as funcionalidades abaixo para gerenciar marcas e veículos.
+        </p>
+    </div>
+
+    <!-- Action Cards -->
+    <div class="mb-5">
+        <h2 class="mb-4" style="text-align: center;">
+            <i class="fas fa-tasks me-2"></i>Funcionalidades Principais
+        </h2>
+        <div class="action-grid">
+            <a th:href="@{/marcas}" class="action-card text-decoration-none">
+                <div class="action-icon">
+                    <i class="fas fa-copyright"></i>
+                </div>
+                <div class="action-title">Gerenciar Marcas</div>
+                <div class="action-desc">
+                    Visualize, adicione, edite e remova marcas de carros do sistema.
+                </div>
+                <button class="btn btn-primary btn-sm">
+                    Acessar <i class="fas fa-arrow-right ms-2"></i>
+                </button>
+            </a>
+
+            <a th:href="@{/carros}" class="action-card text-decoration-none">
+                <div class="action-icon">
+                    <i class="fas fa-car"></i>
+                </div>
+                <div class="action-title">Gerenciar Carros</div>
+                <div class="action-desc">
+                    Visualize, adicione, edite e remova carros do inventário.
+                </div>
+                <button class="btn btn-primary btn-sm">
+                    Acessar <i class="fas fa-arrow-right ms-2"></i>
+                </button>
+            </a>
+        </div>
+    </div>
+
+    <!-- Info Section -->
+    <div class="card mt-5" style="background: linear-gradient(135deg, rgba(255, 107, 53, 0.05), rgba(31, 167, 175, 0.05));">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="fas fa-info-circle" style="font-size: 3rem; color: var(--accent-color);"></i>
+                </div>
+                <div class="col-md-10">
+                    <h5>Sobre o Sistema</h5>
+                    <p class="mb-0" style="color: var(--text-secondary);">
+                        O Carros Vrum é uma plataforma completa para gerenciamento de inventário de veículos. 
+                        Organize suas marcas e carros de forma eficiente com interface intuitiva e segura.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Footer -->
+<footer class="mt-auto">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Carros Vrum</h6>
+                <p class="small" style="color: var(--text-secondary);">
+                    Sistema de gerenciamento de inventário de veículos.
+                </p>
+            </div>
+            <div class="col-md-6 text-end">
+                <p class="small" style="color: var(--text-secondary);">
+                    &copy; [[${#dates.year(#dates.createNow())}]] - Carros Vrum. Todos os direitos reservados.
+                </p>
+            </div>
+        </div>
+        <hr style="border-color: var(--border-color);">
+        <div class="text-center small" style="color: var(--text-secondary);">
+            <i class="fas fa-shield-alt me-1"></i>Sistema Seguro com Spring Security
+        </div>
+    </div>
+</footer>
+
+<script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}"></script>
+
+</body>
+</html>
