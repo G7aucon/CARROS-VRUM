@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Recuperação de Senha - Carros Vrum</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <style>
+        .recover-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0d1117 0%, rgba(31, 167, 175, 0.1) 50%, #010409 100%);
+            padding: 2rem 1rem;
+        }
+
+        .recover-box {
+            position: relative;
+            width: 100%;
+            max-width: 680px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            padding: 2.25rem;
+            animation: slideInRecover 0.6s ease-out;
+        }
+
+        @keyframes slideInRecover {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .recover-title {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff6b35, #1fa7af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .recover-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .token-box {
+            border: 1px dashed rgba(255, 107, 53, 0.45);
+            border-radius: 12px;
+            background: rgba(255, 107, 53, 0.08);
+            padding: 1.2rem;
+            margin-top: 1.25rem;
+        }
+
+        .token-label {
+            color: #ffd7c7;
+            font-size: 0.86rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.4rem;
+            display: block;
+        }
+
+        .token-code {
+            display: block;
+            background: rgba(1, 4, 9, 0.6);
+            color: #ffa500;
+            border: 1px solid rgba(255, 165, 0, 0.25);
+            padding: 0.75rem;
+            border-radius: 10px;
+            word-break: break-all;
+            font-family: Consolas, Monaco, monospace;
+            font-size: 0.9rem;
+        }
+
+        .recover-btn {
+            width: 100%;
+            margin-top: 1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 0.9rem;
+            background: linear-gradient(135deg, #ff6b35, #ff8c42);
+            border: none;
+            color: #fff;
+        }
+
+        .recover-btn:hover {
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.4);
+        }
+    </style>
+</head>
+<body>
+<div class="recover-container">
+    <div class="recover-box">
+        <div class="text-center mb-4">
+            <i class="fas fa-unlock-keyhole" style="font-size: 2.5rem; color: var(--primary-color);"></i>
+            <h1 class="recover-title mt-2">Recuperação de Senha</h1>
+            <p class="recover-subtitle">
+                Informe o email cadastrado para gerar o token e o link de recuperação.
+            </p>
+        </div>
+
+        <div th:if="${erro}" class="alert alert-danger" role="alert">
+            <i class="fas fa-circle-exclamation me-2"></i>
+            <span th:text="${erro}"></span>
+        </div>
+        <div th:if="${sucesso}" class="alert alert-success" role="alert">
+            <i class="fas fa-circle-check me-2"></i>
+            <span th:text="${sucesso}"></span>
+        </div>
+
+        <form th:action="@{/recuperacao-senha}" method="post" novalidate>
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <div class="form-floating">
+                <input class="form-control" id="email" name="email" type="email" placeholder="email@dominio.com"
+                       th:value="${emailInformado}" required>
+                <label for="email"><i class="fas fa-envelope me-2"></i>Email</label>
+            </div>
+
+            <button type="submit" class="btn recover-btn">
+                <i class="fas fa-paper-plane me-2"></i>Enviar
+            </button>
+        </form>
+
+        <div th:if="${token and linkRecuperacao}" class="token-box">
+            <span class="token-label">Token UUID gerado</span>
+            <code class="token-code" th:text="${token}"></code>
+
+            <span class="token-label mt-3">Link com token</span>
+            <a class="token-code d-block text-decoration-none" target="_blank"
+               th:href="${linkRecuperacao}" th:text="${linkRecuperacao}"></a>
+        </div>
+
+        <div class="text-center mt-4 pt-3" style="border-top: 1px solid var(--border-color);">
+            <a th:href="@{/login}" class="text-decoration-none" style="color: var(--primary-color); font-weight: 600;">
+                <i class="fas fa-arrow-left me-1"></i>Voltar para login
+            </a>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>
