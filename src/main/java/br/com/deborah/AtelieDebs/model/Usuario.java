@@ -1,6 +1,7 @@
 package br.com.deborah.AtelieDebs.model;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -26,6 +27,12 @@ public class Usuario {
 
     @Column(nullable = false)
     private String password;
+
+    @Column(name = "password_reset_token", unique = true)
+    private String passwordResetToken;
+
+    @Column(name = "password_reset_token_expiracao")
+    private LocalDateTime passwordResetTokenExpiracao;
 
     @Transient
     private String confirmPassword;
@@ -66,6 +73,14 @@ public class Usuario {
 
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
+
+    public String getPasswordResetToken() { return passwordResetToken; }
+    public void setPasswordResetToken(String passwordResetToken) { this.passwordResetToken = passwordResetToken; }
+
+    public LocalDateTime getPasswordResetTokenExpiracao() { return passwordResetTokenExpiracao; }
+    public void setPasswordResetTokenExpiracao(LocalDateTime passwordResetTokenExpiracao) {
+        this.passwordResetTokenExpiracao = passwordResetTokenExpiracao;
+    }
 
     public String getConfirmPassword() { return confirmPassword; }
     public void setConfirmPassword(String confirmPassword) { this.confirmPassword = confirmPassword; }

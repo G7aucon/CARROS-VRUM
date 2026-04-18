@@ -17,10 +17,12 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/static/**",
+                                "/css/**",
                                 "/webjars/**",
                                 "/images/**",
                                 "/login",
+                                "/recuperacao-senha",
+                                "/redefinir-senha",
                                 "/usuarios/novo",
                                 "/usuarios/salvar"
                         ).permitAll()
