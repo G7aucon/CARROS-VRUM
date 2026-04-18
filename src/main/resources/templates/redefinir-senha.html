@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Redefinir Senha - Carros Vrum</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0d1117 0%, rgba(31, 167, 175, 0.1) 50%, #010409 100%);
+            padding: 2rem 1rem;
+        }
+
+        .auth-box {
+            width: min(520px, 100%);
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            padding: 2rem;
+        }
+    </style>
+</head>
+<body>
+<div class="auth-container">
+    <div class="auth-box">
+        <div class="text-center mb-4">
+            <i class="fas fa-lock mb-2" style="font-size: 2.2rem; color: var(--primary-color);"></i>
+            <h2 class="mb-1">Redefinir senha</h2>
+            <p class="text-muted mb-0">Defina sua nova senha de acesso.</p>
+        </div>
+
+        <div th:if="${erroRedefinicao}" class="alert alert-danger" th:text="${erroRedefinicao}"></div>
+
+        <div th:if="${!tokenValido}" class="alert alert-danger">
+            Token inválido ou expirado. Solicite um novo link de recuperação.
+        </div>
+
+        <form th:if="${tokenValido}" th:action="@{/redefinir-senha}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <input type="hidden" name="token" th:value="${token}">
+
+            <div class="form-floating mb-3">
+                <input type="password" class="form-control" id="novaSenha" name="novaSenha" placeholder="Nova senha" minlength="6" required>
+                <label for="novaSenha">Nova senha</label>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input type="password" class="form-control" id="confirmarSenha" name="confirmarSenha" placeholder="Confirmar senha" minlength="6" required>
+                <label for="confirmarSenha">Confirmar senha</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-save me-1"></i>Salvar nova senha
+            </button>
+        </form>
+
+        <div class="text-center mt-4">
+            <a th:href="@{/recuperacao-senha}" class="text-decoration-none">
+                <i class="fas fa-arrow-left me-1"></i>Voltar para recuperação
+            </a>
+        </div>
+    </div>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>
